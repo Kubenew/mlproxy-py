@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 from dataclasses import dataclass
 from typing import Any, Dict, List
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -18,7 +21,7 @@ class BatchQueue:
         self._queue: asyncio.Queue[BatchRequest] = asyncio.Queue()
 
     async def add(self, payload: Dict[str, Any]) -> Any:
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         fut = loop.create_future()
         await self._queue.put(BatchRequest(payload=payload, future=fut))
         return await fut
@@ -31,9 +34,9 @@ class BatchQueue:
         except asyncio.TimeoutError:
             return batch
 
-        start = asyncio.get_event_loop().time()
+        start = asyncio.get_running_loop().time()
         while len(batch) < self.max_batch_size:
-            remaining = (self.max_wait_ms / 1000.0) - (asyncio.get_event_loop().time() - start)
+            remaining = (self.max_wait_ms / 1000.0) - (asyncio.get_running_loop().time() - start)
             if remaining <= 0:
                 break
             try:
@@ -42,4 +45,5 @@ class BatchQueue:
             except asyncio.TimeoutError:
                 break
 
+        logger.debug("Collected batch of %d items", len(batch))
         return batch
