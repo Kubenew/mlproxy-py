@@ -1,0 +1,22 @@
+listen: "0.0.0.0:7000"
+
+models:
+  modelA:
+    sla_ms: 300
+    batching:
+      enabled: true
+      max_batch_size: 8
+      max_wait_ms: 20
+    backends:
+      - url: "http://localhost:8001"
+      - url: "http://localhost:8002"
+
+metrics:
+  enabled: true
+  path: "/metrics"
+
+healthcheck:
+  enabled: true
+  interval_seconds: 5
+  timeout_seconds: 2
+  path: "/health"

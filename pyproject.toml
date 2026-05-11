@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlproxy-py"
+version = "0.1.0"
+description = "SLA/QoS-aware reverse proxy for ML inference workloads (batching, routing, latency metrics)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name="Kubenew"}]
+dependencies = [
+  "fastapi>=0.111.0",
+  "uvicorn>=0.30.0",
+  "httpx>=0.27.0",
+  "pydantic>=2.7.0",
+  "pyyaml>=6.0.1",
+  "typer>=0.12.3",
+  "prometheus-client>=0.20.0",
+]
+
+[project.scripts]
+mlproxy = "mlproxy_py.cli:app"
